@@ -62,37 +62,34 @@ let mapInstance = null;
 
 function selectState(stateName, stateData, map, markersByState) {
     document.getElementById('selected-state-name').textContent = stateName;
-
     const info = stateData[stateName];
     const detailBox = document.getElementById('state-detail');
-    const sortedDiseases = Object.entries(info.diseases)
-        .sort((a, b) => b[1] - a[1]);
+    const sortedDiseases = Object.entries(info.diseases).sort((a, b) => b[1] - a[1]);
 
     detailBox.innerHTML = `
-        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30">
-            <p class="text-xs text-rose-300 uppercase tracking-wider">Main Disease</p>
-            <p class="text-lg font-extrabold text-white mt-1">${info.topDisease}</p>
-            <p class="text-xs text-slate-300 mt-1">${info.count} total outbreaks recorded</p>
+        <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30">
+            <p class="text-[11px] uppercase tracking-wider text-rose-300 font-semibold">Main Disease Highlight</p>
+            <p class="text-xl font-extrabold text-white mt-1">${info.topDisease}</p>
+            <p class="text-xs text-stone-300 mt-1">${info.count} total outbreaks in dataset</p>
         </div>
-        <div class="space-y-2 pt-2">
+        <div class="space-y-2 pt-1">
             ${sortedDiseases.slice(0, 5).map(([dis, cnt]) => `
-                <div class="flex justify-between items-center text-xs bg-white/5 px-3 py-2 rounded-lg">
-                    <span class="text-slate-200">${dis}</span>
-                    <span class="font-bold text-cyan-300">${cnt}</span>
+                <div class="flex justify-between items-center text-xs bg-white/5 px-3 py-2 rounded-lg border border-white/5">
+                    <span class="text-stone-200">${dis}</span>
+                    <span class="mono font-bold text-emerald-300">${cnt}</span>
                 </div>
             `).join('')}
         </div>
     `;
 
-    // Highlight selected marker
     if (activeMarker) {
-        activeMarker.getElement()?.querySelector('.marker-dot')?.classList.remove('active');
+        activeMarker.getElement()?.querySelector('.node-core')?.classList.remove('active');
     }
     const marker = markersByState[stateName];
     if (marker) {
-        marker.getElement()?.querySelector('.marker-dot')?.classList.add('active');
+        marker.getElement()?.querySelector('.node-core')?.classList.add('active');
         activeMarker = marker;
-        map.flyTo(stateCoords[stateName], 6, { duration: 0.8 });
+        map.flyTo(stateCoords[stateName], 5, { duration: 0.8 });
         marker.openPopup();
     }
 }
@@ -100,12 +97,15 @@ function selectState(stateName, stateData, map, markersByState) {
 function initMap(stateData) {
     mapInstance = L.map('india-map', {
         center: [22.5937, 78.9629],
-        zoom: 5
+        zoom: 4.5,
+        minZoom: 4,
+        maxZoom: 8
     });
 
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ'
-}).addTo(mapInstance);
+    // Keyless Esri Dark Gray Canvas Basemap (no API KEY REQUIRED watermark)
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ'
+    }).addTo(mapInstance);
 
     setTimeout(() => mapInstance.invalidateSize(), 250);
 
@@ -115,15 +115,15 @@ function initMap(stateData) {
         const coords = stateCoords[state];
         if (!coords) return;
 
-        const size = Math.min(22 + info.count * 1.2, 48);
+        const size = Math.min(24 + info.count * 1.1, 52);
 
         const icon = L.divIcon({
             className: '',
             html: `
                 <div style="position:relative; width:${size}px; height:${size}px;">
                     <div class="radar-ring"></div>
-                    <div class="radar-ring delay"></div>
-                    <div class="marker-dot"></div>
+                    <div class="radar-ring emerald"></div>
+                    <div class="node-core"></div>
                 </div>
             `,
             iconSize: [size, size],
@@ -134,11 +134,11 @@ function initMap(stateData) {
         const marker = L.marker(coords, { icon }).addTo(mapInstance);
 
         marker.bindPopup(`
-            <div style="min-width:170px;">
-                <div style="font-size:11px; text-transform:uppercase; color:#fb7185; font-weight:700;">State Hotspot</div>
-                <div style="font-size:16px; font-weight:800; color:#fff; margin:2px 0;">${state}</div>
-                <div style="font-size:12px; color:#cbd5e1;">Main Disease: <b style="color:#fbbf24;">${info.topDisease}</b></div>
-                <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">Outbreaks: <b>${info.count}</b></div>
+            <div style="min-width:175px;">
+                <div style="font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:#ff5e3a; font-weight:700;">State Hotspot</div>
+                <div style="font-size:17px; font-weight:800; color:#fff; margin:2px 0;">${state}</div>
+                <div style="font-size:12px; color:#d6d3d1;">Main Disease: <b style="color:#fbbf24;">${info.topDisease}</b></div>
+                <div style="font-size:12px; color:#a8a29e; margin-top:2px;">Outbreaks: <b>${info.count}</b></div>
             </div>
         `);
 
@@ -146,7 +146,6 @@ function initMap(stateData) {
         markersByState[state] = marker;
     });
 
-    // Auto-select top state on load
     const topState = Object.entries(stateData).sort((a, b) => b[1].count - a[1].count)[0]?.[0];
     if (topState) {
         setTimeout(() => selectState(topState, stateData, mapInstance, markersByState), 600);
@@ -165,15 +164,16 @@ function initChart(diseaseCounts) {
             labels: topEntries.map(e => e[0]),
             datasets: [{
                 data: topEntries.map(e => e[1]),
-                backgroundColor: ['#fb7185', '#38bdf8', '#fbbf24', '#a78bfa', '#34d399', '#fb923c'],
+                backgroundColor: ['#ff5e3a', '#10b981', '#22d3ee', '#fbbf24', '#a78bfa', '#fb923c'],
                 borderWidth: 0
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            cutout: '68%',
             plugins: {
-                legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 10, font: { size: 10 } } }
+                legend: { position: 'bottom', labels: { color: '#a8a29e', boxWidth: 10, font: { size: 10 } } }
             },
             animation: { animateRotate: true, animateScale: true }
         }
@@ -221,12 +221,14 @@ fetch('outbreaks.csv')
         });
 
         document.getElementById('total-states').textContent = Object.keys(stateData).length;
+        const topGlobal = Object.entries(diseaseCounts).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById('top-national-disease').textContent = topGlobal ? topGlobal[0] : 'N/A';
 
         const tickerItems = Object.entries(stateData)
             .sort((a, b) => b[1].count - a[1].count)
             .slice(0, 8)
-            .map(([st, info]) => `🚨 ${st}: ${info.count} outbreaks — Main: ${info.topDisease}`);
-        document.getElementById('live-ticker').textContent = tickerItems.join('   •   ');
+            .map(([st, info]) => `● ${st}: ${info.count} outbreaks — Main: ${info.topDisease}`);
+        document.getElementById('live-ticker').textContent = tickerItems.join('     ');
 
         initMap(stateData);
         initChart(diseaseCounts);
@@ -234,12 +236,12 @@ fetch('outbreaks.csv')
         const tbody = document.getElementById('outbreak-table');
         tbody.innerHTML = records.slice(0, 20).map(r => `
             <tr class="hover:bg-white/5 transition">
-                <td class="py-3 px-4 font-mono text-xs text-slate-400">${r.id}</td>
-                <td class="py-3 px-4 font-semibold text-slate-200">${r.state}</td>
+                <td class="py-3 px-4 mono text-xs text-stone-400">${r.id}</td>
+                <td class="py-3 px-4 font-semibold text-white">${r.state}</td>
                 <td class="py-3 px-4 text-rose-300">${r.disease}</td>
-                <td class="py-3 px-4 text-slate-400">${r.date}</td>
+                <td class="py-3 px-4 mono text-xs text-stone-400">${r.date}</td>
                 <td class="py-3 px-4">
-                    <span class="px-2 py-1 text-xs rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span class="px-2.5 py-1 text-xs rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                         ${r.status}
                     </span>
                 </td>
