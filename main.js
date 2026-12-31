@@ -26,7 +26,7 @@ const stateCoords = {
 
 function initMap(stateCounts) {
     const map = L.map('india-map').setView([22.5937, 78.9629], 5);
-   L.tileLayer('https://tiles.openfreemap.org/styles/dark', {
+   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_5yrx_1_5970a1328fc685f9aaf431ec', {
     attribution: '&copy; OpenStreetMap'
 }).addTo(map);
 
