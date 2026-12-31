@@ -1,55 +1,115 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>India Disease Burden Tracker</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Disease Burden & Outbreak Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS for India Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0b0f19; color: #f8fafc; }
+        #india-map { height: 450px; width: 100%; border-radius: 16px; z-index: 1; }
+        .glass {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .leaflet-container { background: #0b0f19; }
+    </style>
 </head>
-<body>
-  <header class="hero">
-    <div class="hero-content">
-      <span class="live-badge">● LIVE SURVEILLANCE</span>
-      <h1>India Disease Burden Tracker</h1>
-      <p>Non-Communicable Diseases &amp; IDSP Outbreak Surveillance · 2026</p>
-    </div>
-  </header>
+<body class="min-h-screen">
 
-  <main>
-    <section class="kpi-grid" id="kpi-grid"></section>
+    <!-- Top Header -->
+    <header class="border-b border-white/10 bg-slate-950/60 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-rose-400 via-orange-300 to-amber-200 bg-clip-text text-transparent">
+                    INDIA DISEASE TRACKER
+                </h1>
+                <p class="text-xs text-slate-400">Live IDSP Outbreak Surveillance & Regional Health Data</p>
+            </div>
+            <span class="px-3 py-1 text-xs rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 animate-pulse">
+                ● Live Data Active
+            </span>
+        </div>
+    </header>
 
-    <section class="panel map-panel">
-      <h2>Outbreak Distribution Across India</h2>
-      <div class="map-wrap">
-        <div id="india-map"></div>
-        <div id="map-tooltip" class="tooltip"></div>
-      </div>
-    </section>
+    <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
 
-    <section class="panel">
-      <h2>Urban Metabolic Trends (2000 → 2025)</h2>
-      <div class="chart-box"><canvas id="trendChart"></canvas></div>
-    </section>
+        <!-- KPI Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass p-6 rounded-2xl relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-24 h-24 bg-rose-500/20 rounded-full blur-2xl"></div>
+                <p class="text-sm text-slate-400">Total Outbreaks Tracked</p>
+                <p id="total-outbreaks" class="text-4xl font-extrabold mt-2 text-rose-400">--</p>
+            </div>
+            <div class="glass p-6 rounded-2xl relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-24 h-24 bg-amber-500/20 rounded-full blur-2xl"></div>
+                <p class="text-sm text-slate-400">States / Regions Affected</p>
+                <p id="total-states" class="text-4xl font-extrabold mt-2 text-amber-300">--</p>
+            </div>
+            <div class="glass p-6 rounded-2xl relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-24 h-24 bg-cyan-500/20 rounded-full blur-2xl"></div>
+                <p class="text-sm text-slate-400">Most Common Disease</p>
+                <p id="top-disease" class="text-2xl font-bold mt-3 text-cyan-300 truncate">--</p>
+            </div>
+        </section>
 
-    <section class="panel">
-      <h2>Diabetes Prevalence by City</h2>
-      <div class="chart-box"><canvas id="cityChart"></canvas></div>
-    </section>
+        <!-- Map & Top Diseases Chart -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Interactive India Map -->
+            <div class="glass p-6 rounded-2xl lg:col-span-2">
+                <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-rose-500 rounded-full"></span>
+                    Outbreak Hotspots in India
+                </h2>
+                <div id="india-map"></div>
+            </div>
 
-    <section class="panel">
-      <h2>Recent IDSP Outbreaks</h2>
-      <div class="outbreak-controls">
-        <input id="searchInput" placeholder="Search disease or state..." />
-      </div>
-      <div id="outbreak-list" class="outbreak-grid"></div>
-    </section>
-  </main>
+            <!-- Disease Distribution Chart -->
+            <div class="glass p-6 rounded-2xl">
+                <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-amber-400 rounded-full"></span>
+                    Top Diseases
+                </h2>
+                <div class="h-[350px] flex items-center justify-center">
+                    <canvas id="diseaseChart"></canvas>
+                </div>
+            </div>
+        </section>
 
-  <footer>
-    <p>Data: NP-NCD (PIB 2026) · IDSP/NCDC · Infectorium CSV · Apollo Health of the Nation 2026</p>
-  </footer>
+        <!-- Recent Outbreaks Table -->
+        <section class="glass p-6 rounded-2xl">
+            <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                <span class="w-2 h-5 bg-cyan-400 rounded-full"></span>
+                Recent Outbreak Records
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/10 text-slate-400 text-xs uppercase">
+                            <th class="py-3 px-4">ID</th>
+                            <th class="py-3 px-4">State</th>
+                            <th class="py-3 px-4">Disease</th>
+                            <th class="py-3 px-4">Date</th>
+                            <th class="py-3 px-4">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="outbreak-table" class="divide-y divide-white/5 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
 
-  <script src="main.js"></script>
+    </main>
+
+    <script src="main.js"></script>
 </body>
 </html>
