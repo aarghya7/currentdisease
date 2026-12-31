@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Disease Burden Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🇮🇳 India Disease Burden Tracker</h1>
+        <p class="subtitle">Non-Communicable Diseases & Outbreak Surveillance · 2026</p>
+    </header>
+
+    <main>
+        <section class="cards" id="ncd-cards">
+            <!-- JS renders NCD cards -->
+        </section>
+
+        <section class="chart-section">
+            <h2>Urban Metabolic Trends (2000 → 2025)</h2>
+            <div id="trend-chart" class="chart-container"></div>
+        </section>
+
+        <section class="outbreak-section">
+            <h2>Infectious Disease Outbreaks (2026, Week 1–10)</h2>
+            <p class="stat-highlight" id="outbreak-total"></p>
+            <ul id="outbreak-list"></ul>
+        </section>
+
+        <section class="city-section">
+            <h2>Diabetes Prevalence by City</h2>
+            <div id="city-bars"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Data sources: NP-NCD (PIB 2026), IDSP/NCDC, Epidemiologic Reviews 2026, Apollo Health of the Nation 2026</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
