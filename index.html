@@ -1,43 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>India Disease Burden Tracker</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>India Disease Burden Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
-    <header>
-        <h1>🇮🇳 India Disease Burden Tracker</h1>
-        <p class="subtitle">Non-Communicable Diseases & Outbreak Surveillance · 2026</p>
-    </header>
+  <header class="hero">
+    <div class="hero-content">
+      <span class="live-badge">● LIVE SURVEILLANCE</span>
+      <h1>India Disease Burden Tracker</h1>
+      <p>Non-Communicable Diseases &amp; IDSP Outbreak Surveillance · 2026</p>
+    </div>
+  </header>
 
-    <main>
-        <section class="cards" id="ncd-cards">
-            <!-- JS renders NCD cards -->
-        </section>
+  <main>
+    <section class="kpi-grid" id="kpi-grid"></section>
 
-        <section class="chart-section">
-            <h2>Urban Metabolic Trends (2000 → 2025)</h2>
-            <div id="trend-chart" class="chart-container"></div>
-        </section>
+    <section class="panel map-panel">
+      <h2>Outbreak Distribution Across India</h2>
+      <div class="map-wrap">
+        <div id="india-map"></div>
+        <div id="map-tooltip" class="tooltip"></div>
+      </div>
+    </section>
 
-        <section class="outbreak-section">
-            <h2>Infectious Disease Outbreaks (2026, Week 1–10)</h2>
-            <p class="stat-highlight" id="outbreak-total"></p>
-            <ul id="outbreak-list"></ul>
-        </section>
+    <section class="panel">
+      <h2>Urban Metabolic Trends (2000 → 2025)</h2>
+      <div class="chart-box"><canvas id="trendChart"></canvas></div>
+    </section>
 
-        <section class="city-section">
-            <h2>Diabetes Prevalence by City</h2>
-            <div id="city-bars"></div>
-        </section>
-    </main>
+    <section class="panel">
+      <h2>Diabetes Prevalence by City</h2>
+      <div class="chart-box"><canvas id="cityChart"></canvas></div>
+    </section>
 
-    <footer>
-        <p>Data sources: NP-NCD (PIB 2026), IDSP/NCDC, Epidemiologic Reviews 2026, Apollo Health of the Nation 2026</p>
-    </footer>
+    <section class="panel">
+      <h2>Recent IDSP Outbreaks</h2>
+      <div class="outbreak-controls">
+        <input id="searchInput" placeholder="Search disease or state..." />
+      </div>
+      <div id="outbreak-list" class="outbreak-grid"></div>
+    </section>
+  </main>
 
-    <script src="main.js"></script>
+  <footer>
+    <p>Data: NP-NCD (PIB 2026) · IDSP/NCDC · Infectorium CSV · Apollo Health of the Nation 2026</p>
+  </footer>
+
+  <script src="main.js"></script>
 </body>
 </html>
